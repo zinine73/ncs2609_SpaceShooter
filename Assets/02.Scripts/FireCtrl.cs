@@ -14,6 +14,24 @@ public class FireCtrl : MonoBehaviour
     new AudioSource audio;
     // MuzzleFlash용 meshRenderer
     MeshRenderer muzzleFlash;
+    bool isPlayerAlive = true;
+    void OnEnable()
+    {
+        // 이벤트 발생 시 수행할 함수 연결
+        PlayerCtrl.OnPlayerDie += this.OnPlayerDie;
+    }
+
+    void OnDisable()
+    {
+        // 기존에 연결된 함수 해제
+        PlayerCtrl.OnPlayerDie -= this.OnPlayerDie;
+    }
+
+    void OnPlayerDie()
+    {
+        isPlayerAlive = false;
+    }
+
     void Start()
     {
         audio = GetComponent<AudioSource>();
@@ -24,7 +42,7 @@ public class FireCtrl : MonoBehaviour
     void Update()
     {
         // 마우스 왼쪽 버튼을 클릭했을 때 fire 함수 호출
-        if (Input.GetMouseButtonDown(0))
+        if (isPlayerAlive && Input.GetMouseButtonDown(0))
         {
             Fire();
         }        

@@ -102,7 +102,11 @@ public class MonsterCtrl : MonoBehaviour
                     // 몬스터의 Collider component 비활성화
                     GetComponent<CapsuleCollider>().enabled = false;
                     // 몬스터 양손의 Collider 비활성화
-                    
+                    SphereCollider[] punchs = this.GetComponentsInChildren<SphereCollider>();
+                    foreach (var item in punchs)
+                    {
+                        item.enabled = false;
+                    }
                     break;
             }
             yield return new WaitForSeconds(0.3f);
@@ -159,8 +163,12 @@ public class MonsterCtrl : MonoBehaviour
         // 몬스터의 상태를 체크하는 코루틴 함수를 모두 정지
         StopAllCoroutines();
         // 추적을 정지하고 애니메이션을 실행
-        agent.isStopped = true;
-        anim.SetFloat(hashSpeed, Random.Range(0.8f, 1.2f));
-        anim.SetTrigger(hashPlayerDie);
+        // 이미 죽은 적은 제외
+        if (!isDie)
+        {
+            agent.isStopped = true;
+            anim.SetFloat(hashSpeed, Random.Range(0.8f, 1.2f));
+            anim.SetTrigger(hashPlayerDie);
+        }
     }
 }
