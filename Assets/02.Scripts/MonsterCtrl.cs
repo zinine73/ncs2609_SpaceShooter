@@ -22,12 +22,27 @@ public class MonsterCtrl : MonoBehaviour
     NavMeshAgent agent;
     Animator anim;
     GameObject bloodEffect;
+    int hp = 100;
     // Animator 파라미터의 해시값 추출
     readonly int hashTrace = Animator.StringToHash("IsTrace");
     readonly int hashAttack = Animator.StringToHash("IsAttack");
     readonly int hashHit = Animator.StringToHash("Hit");
     readonly int hashPlayerDie = Animator.StringToHash("PlayerDie");
     readonly int hashSpeed = Animator.StringToHash("Speed");
+    readonly int hashDie = Animator.StringToHash("Die");
+
+    void OnEnable()
+    {
+        // 이벤트 발생 시 수행할 함수 연결
+        PlayerCtrl.OnPlayerDie += this.OnPlayerDie;
+    }
+
+    void OnDisable()
+    {
+        // 기존에 연결된 함수 해제
+        PlayerCtrl.OnPlayerDie -= this.OnPlayerDie;
+    }
+
     void Start()
     {
         monsterTr = GetComponent<Transform>();
@@ -44,6 +59,7 @@ public class MonsterCtrl : MonoBehaviour
         while (!isDie)
         {
             yield return new WaitForSeconds(0.3f);
+            if (state == State.DIE) yield break;
             float distance = Vector3.Distance(playerTr.position, monsterTr.position);
             if (distance <= attackDist)
             {
@@ -80,6 +96,13 @@ public class MonsterCtrl : MonoBehaviour
                     anim.SetBool(hashAttack, true);
                     break;
                 case State.DIE:
+                    isDie = true;
+                    agent.isStopped = true;
+                    anim.SetTrigger(hashDie);
+                    // 몬스터의 Collider component 비활성화
+                    GetComponent<CapsuleCollider>().enabled = false;
+                    // 몬스터 양손의 Collider 비활성화
+                    
                     break;
             }
             yield return new WaitForSeconds(0.3f);
@@ -101,6 +124,12 @@ public class MonsterCtrl : MonoBehaviour
                 LookRotation(-collision.GetContact(0).normal);
             // 혈흔효과 생성
             ShowBloodEffect(pos, rot);
+            // 몬스터 hp 차감
+            hp -= 10;
+            if (hp <= 0)
+            {
+                state = State.DIE;
+            }
         }    
     }
 

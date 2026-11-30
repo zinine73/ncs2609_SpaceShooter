@@ -18,6 +18,11 @@ public class PlayerCtrl : MonoBehaviour
     [SerializeField] float turnSpeed = 80.0f;
     readonly float initHp = 100.0f;
     [SerializeField] float currHp;
+    // 델리게이트 선언
+    public delegate void PlayerDieHandler();
+    // 이벤트 선언
+    public static event PlayerDieHandler OnPlayerDie;
+
     IEnumerator Start()
     {
         currHp = initHp;
@@ -93,6 +98,7 @@ public class PlayerCtrl : MonoBehaviour
     void PlayerDie()
     {
         Debug.Log("Player Die !");
+        /*
         // MONSTER 태그를 가진 모든 게임오브젝트들을 찾아옴
         GameObject[] monsters = GameObject.FindGameObjectsWithTag("MONSTER");
         // 모든 몬스터의 OnPlayerDie 함수를 순차적으로 호출
@@ -101,5 +107,8 @@ public class PlayerCtrl : MonoBehaviour
             monster.SendMessage("OnPlayerDie", 
                 SendMessageOptions.DontRequireReceiver);
         }
+        */
+        // 주인공 사망 이벤트 호출(발생)
+        OnPlayerDie();
     }
 }
