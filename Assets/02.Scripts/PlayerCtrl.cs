@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using Vector3 = UnityEngine.Vector3;
 
 public class PlayerCtrl : MonoBehaviour
@@ -18,6 +19,7 @@ public class PlayerCtrl : MonoBehaviour
     [SerializeField] float turnSpeed = 80.0f;
     readonly float initHp = 100.0f;
     [SerializeField] float currHp;
+    Image hpBar;
     // 델리게이트 선언
     public delegate void PlayerDieHandler();
     // 이벤트 선언
@@ -25,7 +27,16 @@ public class PlayerCtrl : MonoBehaviour
 
     IEnumerator Start()
     {
+        // HP Bar 연결
+        // var hpBarObject = GameObject.FindGameObjectWithTag("HPBAR");
+        // if (hpBarObject != null)
+        // {
+        //     hpBar = hpBarObject.GetComponent<Image>();
+        // }
+        hpBar = GameObject.FindGameObjectWithTag("HPBAR")
+             ?.GetComponent<Image>();
         currHp = initHp;
+        DisplayHealth();
         // Component 할당
         tr = GetComponent<Transform>();
         anim = GetComponent<Animation>();
@@ -85,9 +96,10 @@ public class PlayerCtrl : MonoBehaviour
         if (currHp >= 0.0f && other.CompareTag("PUNCH"))
         {
             currHp -= 10.0f;
+            DisplayHealth();
             //Debug.Log("Player hp = " + currHp + "/" + initHp + "=" + currHp/initHp);
             //Debug.LogFormat("Player hp = {0}/{1}={2}", currHp, initHp, currHp/initHp);
-            Debug.Log($"Player hp = {currHp}/{initHp}={currHp/initHp}");
+            //Debug.Log($"Player hp = {currHp}/{initHp}={currHp/initHp}");
             //Debug.Log($"Player hp = {currHp/initHp}");
             if (currHp <= 0.0f)
             {
@@ -110,5 +122,10 @@ public class PlayerCtrl : MonoBehaviour
         */
         // 주인공 사망 이벤트 호출(발생)
         OnPlayerDie();
+    }
+
+    void DisplayHealth()
+    {
+        hpBar.fillAmount = currHp / initHp;
     }
 }
