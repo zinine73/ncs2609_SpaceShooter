@@ -1017,6 +1017,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   points: []
+  monster: {fileID: 6358202751271927697, guid: ce012baa612130147ae15c0ea7910c4c, type: 3}
+  createTime: 3
 --- !u!4 &747251360
 Transform:
   m_ObjectHideFlags: 0
