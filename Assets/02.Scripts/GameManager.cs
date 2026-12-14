@@ -6,6 +6,10 @@ public class GameManager : MonoBehaviour
 {
     // 몬스터 출현 위치 list
     public List<Transform> points = new();
+    // 몬스터를 미리 생성해 저장할 리스트 자료형
+    public List<GameObject> monsterPool = new();
+    // ObjectPool에 사용할 몬스터의 최대 개수
+    public int maxMonsters = 10;
     // 몬스터 프리팹
     public GameObject monster;
     // 몬스터 생성 간격
@@ -46,15 +50,8 @@ public class GameManager : MonoBehaviour
     }
     void Start()
     {
-        // GameObject spg = GameObject.Find("SpawnPointGroup");
-        // if (spg != null)
-        // {
-        //     Transform spawnPointGroup = spg.GetComponent<Transform>();
-        //     if (spawnPointGroup != null)
-        //     {
-        //         points = spawnPointGroup.GetComponentsInChildren<Transform>();
-        //     }
-        // }
+        // 몬스터 오브젝트 풀 생성
+        CreateMonsterPool();
         Transform spawnPointGroup = GameObject.Find("SpawnPointGroup")?.transform;
         //points = spawnPointGroup?.GetComponentsInChildren<Transform>();
         //spawnPointGroup?.GetComponentsInChildren(points);
@@ -71,6 +68,50 @@ public class GameManager : MonoBehaviour
         // 랜덤 위치
         int idx = Random.Range(0, points.Count);
         // 몬스터 프리팹 생성
-        Instantiate(monster, points[idx].position, points[idx].rotation);
+        //Instantiate(monster, points[idx].position, points[idx].rotation);
+        // 오브젝트풀에서 몬스터 추출
+        GameObject mon = GetMonsterInPool();
+        // 추출한 몬스터의 위치와 회전을 설정
+        // if (mon != null)
+        // {
+        //     mon.transform.SetPositionAndRotation(
+        //         points[idx].position, points[idx].rotation);
+        //     mon.SetActive(true);
+        // }
+        mon?.transform.SetPositionAndRotation(
+            points[idx].position, points[idx].rotation);
+        // 추출한 몬스터를 활성화
+        mon?.SetActive(true);
+    }
+
+    void CreateMonsterPool()
+    {
+        for (int i = 0; i < maxMonsters; i++)
+        {
+            // 몬스터 생성
+            var mon = Instantiate(monster);
+            // 몬스터의 이름을 지정
+            //mon.name = "Monster_" + i.ToString("00");
+            mon.name = $"Monster_{i:00}";
+            // 몬스터 비활성화
+            mon.SetActive(false);
+            // 생성한 몬스터를 오브젝트 풀에 추가
+            monsterPool.Add(mon);
+        }
+    }
+
+    public GameObject GetMonsterInPool()
+    {
+        // 오브젝트풀의 처음부터 끝까지 순회
+        foreach (var monster in monsterPool)
+        {
+            // 비활성화 여부로 사용 가능한 몬스터를 판단
+            if (monster.activeSelf == false)
+            {
+                // 몬스터 반환
+                return monster;
+            }
+        }
+        return null;
     }
 }

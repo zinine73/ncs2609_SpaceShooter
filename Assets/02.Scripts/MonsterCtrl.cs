@@ -35,6 +35,8 @@ public class MonsterCtrl : MonoBehaviour
     {
         // 이벤트 발생 시 수행할 함수 연결
         PlayerCtrl.OnPlayerDie += this.OnPlayerDie;
+        StartCoroutine(CheckMonsterState());
+        StartCoroutine(MonsterAction());
     }
 
     void OnDisable()
@@ -43,15 +45,13 @@ public class MonsterCtrl : MonoBehaviour
         PlayerCtrl.OnPlayerDie -= this.OnPlayerDie;
     }
 
-    void Start()
+    void Awake()
     {
         monsterTr = GetComponent<Transform>();
         playerTr = GameObject.FindWithTag("PLAYER").GetComponent<Transform>();
         agent = GetComponent<NavMeshAgent>();
         anim = GetComponent<Animator>();
         bloodEffect = Resources.Load<GameObject>("BloodSprayEffect");
-        StartCoroutine(CheckMonsterState());
-        StartCoroutine(MonsterAction());
     }
 
     IEnumerator CheckMonsterState()
@@ -99,17 +99,31 @@ public class MonsterCtrl : MonoBehaviour
                     isDie = true;
                     agent.isStopped = true;
                     anim.SetTrigger(hashDie);
-                    // 몬스터의 Collider component 비활성화
-                    GetComponent<CapsuleCollider>().enabled = false;
-                    // 몬스터 양손의 Collider 비활성화
-                    SphereCollider[] punchs = this.GetComponentsInChildren<SphereCollider>();
-                    foreach (var item in punchs)
-                    {
-                        item.enabled = false;
-                    }
+                    SetCollider(false);
+                    // 일정 시간 대기 후 오브젝트 풀링으로 환원
+                    yield return new WaitForSeconds(3.0f);
+                    // 사망 후 다시 사용될 때를 위해 hp 값 초기화
+                    hp = 100;
+                    isDie = false;
+                    SetCollider(true);
+                    // 몬스터를 비활성화
+                    state = State.IDLE;
+                    this.gameObject.SetActive(false);
                     break;
             }
             yield return new WaitForSeconds(0.3f);
+        }
+    }
+
+    void SetCollider(bool value)
+    {
+        // 몬스터의 Collider component 활성화/비활성화
+        GetComponent<CapsuleCollider>().enabled = value;
+        // 몬스터 양손의 Collider 활성화/비활성화
+        SphereCollider[] punchs = this.GetComponentsInChildren<SphereCollider>();
+        foreach (var item in punchs)
+        {
+            item.enabled = value;
         }
     }
 
