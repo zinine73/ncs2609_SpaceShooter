@@ -13,6 +13,9 @@ public class MonsterCtrl : MonoBehaviour
         ATTACK,
         DIE
     }
+    const int SCORE_DIE = 100;      // 몬스터 죽일때 얻는 점수
+    const int DEFAULT_HP = 100;     // 몬스터의 초기 HP 값
+                     
     [SerializeField] State state = State.IDLE;
     [SerializeField] float traceDist = 10.0f;
     [SerializeField] float attackDist = 2.0f;
@@ -22,7 +25,7 @@ public class MonsterCtrl : MonoBehaviour
     NavMeshAgent agent;
     Animator anim;
     GameObject bloodEffect;
-    int hp = 100;
+    int hp = DEFAULT_HP;
     // Animator 파라미터의 해시값 추출
     readonly int hashTrace = Animator.StringToHash("IsTrace");
     readonly int hashAttack = Animator.StringToHash("IsAttack");
@@ -103,7 +106,7 @@ public class MonsterCtrl : MonoBehaviour
                     // 일정 시간 대기 후 오브젝트 풀링으로 환원
                     yield return new WaitForSeconds(3.0f);
                     // 사망 후 다시 사용될 때를 위해 hp 값 초기화
-                    hp = 100;
+                    hp = DEFAULT_HP;
                     isDie = false;
                     SetCollider(true);
                     // 몬스터를 비활성화
@@ -129,6 +132,8 @@ public class MonsterCtrl : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
+        if (state == State.DIE) return;
+
         if (collision.collider.CompareTag("BULLET"))
         {
             // 총알 삭제
@@ -147,6 +152,8 @@ public class MonsterCtrl : MonoBehaviour
             if (hp <= 0)
             {
                 state = State.DIE;
+                // 사망했으니 점수 추가
+                GameManager.Instance.DisplayScore(SCORE_DIE);
             }
         }    
     }

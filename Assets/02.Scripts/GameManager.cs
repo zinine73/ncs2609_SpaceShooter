@@ -1,9 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEditor;
 
 public class GameManager : MonoBehaviour
 {
+    const string KEY_TOT_SCORE = "TOT_SCORE";
     // 몬스터 출현 위치 list
     public List<Transform> points = new();
     // 몬스터를 미리 생성해 저장할 리스트 자료형
@@ -32,6 +35,10 @@ public class GameManager : MonoBehaviour
     }
     // singleton
     public static GameManager Instance = null;
+    //public TMP_Text scoreText;
+    public TextMeshProUGUI scoreText;
+    int totScore = 0;
+
     void Awake()
     {
         // instance가 할당되지 않았을 경우
@@ -61,6 +68,9 @@ public class GameManager : MonoBehaviour
         }
         // 일정한 시간 간격으로 함수를 호출
         InvokeRepeating("CreateMonster", 2.0f, createTime);
+        // 점수 출력
+        totScore = PlayerPrefs.GetInt(KEY_TOT_SCORE, 0);
+        DisplayScore(0);
     }
 
     void CreateMonster()
@@ -114,4 +124,20 @@ public class GameManager : MonoBehaviour
         }
         return null;
     }
+
+    public void DisplayScore(int score)
+    {
+        totScore += score;
+        scoreText.text = $"<color=#0000ff>score:</color><color=#ff0000>{totScore:#,##0}</color>";
+        PlayerPrefs.SetInt(KEY_TOT_SCORE, totScore);
+    }
+
+#if UNITY_EDITOR
+    [MenuItem("SpaceShooter/Reset Score")]
+    public static void ResetScore()
+    {
+        PlayerPrefs.SetInt(KEY_TOT_SCORE, 0);
+        Debug.Log("Reset score...");
+    }
+#endif
 }
