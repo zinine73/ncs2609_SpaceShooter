@@ -132,30 +132,31 @@ public class MonsterCtrl : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        if (state == State.DIE) return;
-
         if (collision.collider.CompareTag("BULLET"))
         {
             // 총알 삭제
             Destroy(collision.gameObject);
-            // 피격 애니메이션 실행
-            anim.SetTrigger(hashHit);
-            // 총알의 충돌 지점
-            Vector3 pos = collision.GetContact(0).point;
-            // 총돌지점의 법선벡터
-            Quaternion rot = Quaternion.
-                LookRotation(-collision.GetContact(0).normal);
-            // 혈흔효과 생성
-            ShowBloodEffect(pos, rot);
-            // 몬스터 hp 차감
-            hp -= 10;
-            if (hp <= 0)
-            {
-                state = State.DIE;
-                // 사망했으니 점수 추가
-                GameManager.Instance.DisplayScore(SCORE_DIE);
-            }
-        }    
+        }
+    }
+
+    // 레이캐스트를 사용해 데미지를 입히는 로직
+    public void OnDamage(Vector3 pos, Vector3 normal)
+    {
+        if (state == State.DIE) return;
+        // 피격 애니메이션 실행
+        anim.SetTrigger(hashHit);
+        // 총돌지점의 법선벡터
+        Quaternion rot = Quaternion.LookRotation(normal);
+        // 혈흔효과 생성
+        ShowBloodEffect(pos, rot);
+        // 몬스터 hp 차감
+        hp -= 10;
+        if (hp <= 0)
+        {
+            state = State.DIE;
+            // 사망했으니 점수 추가
+            GameManager.Instance.DisplayScore(SCORE_DIE);
+        }
     }
 
     void ShowBloodEffect(Vector3 pos, Quaternion rot)

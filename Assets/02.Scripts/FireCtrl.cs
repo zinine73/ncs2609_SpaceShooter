@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 [RequireComponent(typeof(AudioSource))]
@@ -15,6 +16,9 @@ public class FireCtrl : MonoBehaviour
     // MuzzleFlash용 meshRenderer
     MeshRenderer muzzleFlash;
     bool isPlayerAlive = true;
+    // Raycast 결과값을 지정하기 위한 구조체
+    RaycastHit hit;
+
     void OnEnable()
     {
         // 이벤트 발생 시 수행할 함수 연결
@@ -41,13 +45,28 @@ public class FireCtrl : MonoBehaviour
 
     void Update()
     {
+        Debug.DrawRay(firePos.position, firePos.forward * 10.0f, Color.green);
         // 마우스 왼쪽 버튼을 클릭했을 때 fire 함수 호출
         if (isPlayerAlive && Input.GetMouseButtonDown(0))
         {
             Fire();
+            // Ray를 발사
+            if (Physics.Raycast(firePos.position,   // 광선의 발사 원점
+                                firePos.forward,    // 광선의 발사 방향
+                                out hit,            // 광선에 맞은 결과 데이터
+                                10.0f,              // 광선의 거리
+                                1 << LayerMask.NameToLayer("MONSTER_BODY")))
+                                //1 << 6))            // 감지하는 범위 레이어 마스크
+            {
+                Debug.Log($"Hit={hit.transform.name}");
+                hit.transform.GetComponent<MonsterCtrl>()?.OnDamage(hit.point, hit.normal);
+            }
         }        
     }
 
+    // 특정 Layer만 삭제하는 법
+    // int mask = (1 << LayerMask.NameToLayer("PLAYER"));
+    // mask = ~mask;
     void Fire()
     {
         // Bullet 프리펩을 동적으로 생성(객체, 위치, 회전, 부모)
