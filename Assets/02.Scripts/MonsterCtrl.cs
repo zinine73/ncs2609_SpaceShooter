@@ -53,8 +53,25 @@ public class MonsterCtrl : MonoBehaviour
         monsterTr = GetComponent<Transform>();
         playerTr = GameObject.FindWithTag("PLAYER").GetComponent<Transform>();
         agent = GetComponent<NavMeshAgent>();
+        agent.updateRotation = false;
         anim = GetComponent<Animator>();
         bloodEffect = Resources.Load<GameObject>("BloodSprayEffect");
+    }
+
+    void Update()
+    {
+        // 목적지까지 남은 거리로 회전 여부를 판단
+        if (agent.remainingDistance >= 2.0f)
+        {
+            // 에이전트 이동 방향
+            Vector3 direction = agent.desiredVelocity;
+            // 회전 각도(쿼터니언) 산출
+            Quaternion rot = Quaternion.LookRotation(direction);
+            // 구면 선형보간 함수로 회전 처리    
+            monsterTr.rotation = Quaternion.Slerp(monsterTr.rotation,
+                                                rot,
+                                                Time.deltaTime * 10.0f);
+        }
     }
 
     IEnumerator CheckMonsterState()
