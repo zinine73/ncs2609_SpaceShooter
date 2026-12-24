@@ -10,6 +10,7 @@ TagManager:
   - MONSTER
   - HPBAR
   - SCORE_TEXT
+  - TO_MAIN
   layers:
   - Default
   - TransparentFX

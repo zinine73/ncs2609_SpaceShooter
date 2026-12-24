@@ -33,8 +33,7 @@ public class UIManager : MonoBehaviour
 
     public void OnStartClick()
     {
-        //SceneManager.LoadScene("Level_01");
-        //SceneManager.LoadScene("Play", LoadSceneMode.Additive);
-        SceneManager.LoadScene("Play_backup");
+        SceneManager.LoadScene("Level_01");
+        SceneManager.LoadScene("Play", LoadSceneMode.Additive);
     }
 }

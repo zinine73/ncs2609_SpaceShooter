@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEditor;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
@@ -56,14 +57,16 @@ public class GameManager : MonoBehaviour
         // 다른 씬에 넘어가도 삭제되지 않음
         DontDestroyOnLoad(this.gameObject);
     }
-    void Start()
-    {
-        //InitGame();
-    }
 
     public void InitGame()
     {   
-        scoreText = GameObject.FindGameObjectWithTag("SCORE_TEXT").GetComponent<TMP_Text>();
+        scoreText = GameObject.FindGameObjectWithTag("SCORE_TEXT")
+            .GetComponent<TMP_Text>();
+        GameObject.FindGameObjectWithTag("TO_MAIN")
+            ?.GetComponent<Button>()
+            .onClick.AddListener(ReturnMain);
+        monsterPool.Clear();
+        points.Clear();
         IsGameOver = false;
         // 몬스터 오브젝트 풀 생성
         CreateMonsterPool();
