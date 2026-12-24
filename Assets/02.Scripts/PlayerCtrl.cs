@@ -27,6 +27,7 @@ public class PlayerCtrl : MonoBehaviour
 
     IEnumerator Start()
     {
+        GameManager.Instance.InitGame();
         // HP Bar 연결
         // var hpBarObject = GameObject.FindGameObjectWithTag("HPBAR");
         // if (hpBarObject != null)

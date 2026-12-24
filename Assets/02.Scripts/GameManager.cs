@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEditor;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -36,7 +37,7 @@ public class GameManager : MonoBehaviour
     // singleton
     public static GameManager Instance = null;
     //public TMP_Text scoreText;
-    public TextMeshProUGUI scoreText;
+    TMP_Text scoreText;
     int totScore = 0;
 
     void Awake()
@@ -57,6 +58,13 @@ public class GameManager : MonoBehaviour
     }
     void Start()
     {
+        //InitGame();
+    }
+
+    public void InitGame()
+    {   
+        scoreText = GameObject.FindGameObjectWithTag("SCORE_TEXT").GetComponent<TMP_Text>();
+        IsGameOver = false;
         // 몬스터 오브젝트 풀 생성
         CreateMonsterPool();
         Transform spawnPointGroup = GameObject.Find("SpawnPointGroup")?.transform;
@@ -130,6 +138,12 @@ public class GameManager : MonoBehaviour
         totScore += score;
         scoreText.text = $"<color=#0000ff>score:</color><color=#ff0000>{totScore:#,##0}</color>";
         PlayerPrefs.SetInt(KEY_TOT_SCORE, totScore);
+    }
+
+    public void ReturnMain()
+    {
+        IsGameOver = true;
+        SceneManager.LoadScene("Main");    
     }
 
 #if UNITY_EDITOR
